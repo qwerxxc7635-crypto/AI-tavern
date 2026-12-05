@@ -3,6 +3,7 @@
 // is bundled as a classic IIFE script and inlined together with its CSS.
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
+import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 import react from '@vitejs/plugin-react';
@@ -58,7 +59,7 @@ if (/(?:src|href)="\.?\/?assets\//.test(html)) {
 await mkdir(dirname(output), { recursive: true });
 await writeFile(output, html);
 await rm(workDir, { recursive: true, force: true });
-console.log(`Single-file demo written to ${output} (${Math.round(html.length / 1024)} KiB)`);
+process.stdout.write(`Single-file demo written to ${output} (${Math.round(html.length / 1024)} KiB)\n`);
 
 function escape(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
