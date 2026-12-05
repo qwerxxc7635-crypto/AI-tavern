@@ -5050,3 +5050,11 @@
 
 - 发布分支先正常合并当时的 `origin/main`，保留完整历史，再通过 PR #3 以普通 merge 进入 `main`；最终 `v0.3.0` 为指向发布后 `main` HEAD 的 annotated tag。GitHub Release 固定入口为 `https://github.com/qwerxxc7635-crypto/AI-tavern/releases/tag/v0.3.0`。
 - 用户已有 `.gitignore` 修改始终保持未暂存，未进入任何发布提交。发布过程未读取、打印或上传真实 API Key，未修改用户数据库，也未开始 V0.4。
+
+## 2026-12-05 — 前端完善：角色页、档案页与导航
+
+- 角色页从 v0.2 占位页替换为真实角色卡：读取 `universal_character_creation_get` 中已确认的创建会话与 `rules_state_get` 的规则账本，只读，不写游戏事实。创建期草稿的规则字段（技能、金钱、状态等）为空，实时值以规则账本为准；账本不可读时显示创建期数据并明示。
+- 档案页增加统计、结局筛选、搜索、时间线和重试；导航改为 SVG 图标并支持 Alt+1…6。
+- 删除未被路由引用的旧 `character-creation-page`、`character-ai-state-machine`、`section-pages` 及其独占样式；属性标签统一进入 zh-CN 资源。
+- 门禁：format、lint、typecheck、zh-CN 检查通过；Vitest 188 files / 1095 tests 通过，另 2 files 按合同 skip（新增角色页、档案筛选、快捷键测试）。`packages/persistence/src/migrations.test.mjs` 中“backfills rules state from schema 10”在未改动的 `main` 上同样失败（`skills`/`statuses` 以字符串 `'[]'` 回填），属既有问题，未在本分支处理。本环境无 Rust 工具链，Rust 门禁未执行；本次未改动 Rust 代码。
+

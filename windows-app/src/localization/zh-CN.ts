@@ -16,6 +16,12 @@ export const zhCN = Object.freeze({
     npcDialogue: 'NPC 对话',
     modelSettings: '模型设置',
   }),
+  attributes: Object.freeze({
+    physique: '体魄',
+    agility: '敏捷',
+    knowledge: '知识',
+    charisma: '魅力',
+  }),
   titlebar: Object.freeze({
     eyebrow: '当前位置',
     unknownRoute: '未知路径',

@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import {
   Link,
   Navigate,
@@ -7,14 +7,15 @@ import {
   Route,
   Routes,
   useLocation,
+  useNavigate,
   useSearchParams,
 } from 'react-router-dom';
 
 import { playerText } from './localization/index.js';
 import { APP_PATHS, campaignRoute, readRouteContext, type RouteContextKey } from './navigation.js';
+import { NavIcon } from './ui/nav-icons.js';
 import { AppErrorBoundary } from './ui-states.js';
 
-const sectionPages = () => import('./section-pages.js');
 const SaveHomePage = lazy(() =>
   import('./save-home-page.js').then(({ SaveHomePage: page }) => ({ default: page })),
 );
@@ -39,7 +40,7 @@ const AdventurePage = lazy(() =>
   import('./adventure-page.js').then(({ AdventurePage: page }) => ({ default: page })),
 );
 const CharacterPage = lazy(() =>
-  sectionPages().then(({ CharacterPage: page }) => ({ default: page })),
+  import('./character-sheet-page.js').then(({ CharacterSheetPage: page }) => ({ default: page })),
 );
 const ArchivesPage = lazy(() =>
   import('./archives-page.js').then(({ ArchivesPage: page }) => ({ default: page })),
@@ -53,12 +54,12 @@ const RecoveryPage = lazy(() =>
 );
 
 export const WINDOWS_NAVIGATION = [
-  { path: APP_PATHS.tavern, label: playerText.navigation.tavern, marker: 'T' },
-  { path: APP_PATHS.quests, label: playerText.navigation.quests, marker: 'Q' },
-  { path: APP_PATHS.adventure, label: playerText.navigation.adventure, marker: 'A' },
-  { path: APP_PATHS.character, label: playerText.navigation.character, marker: 'C' },
-  { path: APP_PATHS.archives, label: playerText.navigation.archives, marker: 'R' },
-  { path: APP_PATHS.my, label: playerText.navigation.my, marker: 'M' },
+  { path: APP_PATHS.tavern, label: playerText.navigation.tavern, icon: 'tavern' },
+  { path: APP_PATHS.quests, label: playerText.navigation.quests, icon: 'quests' },
+  { path: APP_PATHS.adventure, label: playerText.navigation.adventure, icon: 'adventure' },
+  { path: APP_PATHS.character, label: playerText.navigation.character, icon: 'character' },
+  { path: APP_PATHS.archives, label: playerText.navigation.archives, icon: 'archives' },
+  { path: APP_PATHS.my, label: playerText.navigation.my, icon: 'my' },
 ] as const;
 
 function navigationDestination(path: string, campaignId: string | null): string {
@@ -121,6 +122,7 @@ export function AppShell() {
         : undefined);
   const campaignId = routeContext.ok ? (routeContext.context.campaignId ?? null) : null;
   const breadcrumbs = breadcrumbsFor(location.pathname, campaignId);
+  useNavigationShortcuts(campaignId);
 
   return (
     <div className="app-frame">
@@ -145,12 +147,19 @@ export function AppShell() {
           </div>
         </div>
         <nav className="navigation" aria-label={playerText.navigation.ariaLabel}>
-          {WINDOWS_NAVIGATION.map(({ path, label, marker }) => (
-            <NavLink key={path} to={navigationDestination(path, campaignId)}>
+          {WINDOWS_NAVIGATION.map(({ path, label, icon }, index) => (
+            <NavLink
+              key={path}
+              to={navigationDestination(path, campaignId)}
+              aria-keyshortcuts={`Alt+${index + 1}`}
+            >
               <span className="navigation__marker" aria-hidden="true">
-                {marker}
+                <NavIcon name={icon} />
               </span>
-              <span>{label}</span>
+              <span className="navigation__label">{label}</span>
+              <kbd className="navigation__shortcut" aria-hidden="true">
+                {index + 1}
+              </kbd>
             </NavLink>
           ))}
         </nav>
@@ -193,6 +202,23 @@ export function AppShell() {
       </div>
     </div>
   );
+}
+
+/** Alt+1…6 jumps between the main sections, mirroring the sidebar order. */
+function useNavigationShortcuts(campaignId: string | null) {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const index = Number.parseInt(event.key, 10) - 1;
+      const entry = Number.isInteger(index) ? WINDOWS_NAVIGATION[index] : undefined;
+      if (entry === undefined) return;
+      event.preventDefault();
+      void navigate(navigationDestination(entry.path, campaignId));
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [campaignId, navigate]);
 }
 
 function StandalonePage({ page }: { readonly page: ReactNode }) {

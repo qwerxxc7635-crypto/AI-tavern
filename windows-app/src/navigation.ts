@@ -102,20 +102,27 @@ export function optionalCampaignRoute(search: URLSearchParams, path: string): st
     : path;
 }
 
-export function destinationForCampaign(campaign: CampaignSummary): string {
-  const path =
-    campaign.state === 'GENERATION_FAILED' ||
-    campaign.state === 'WAITING_FOR_MODEL' ||
-    campaign.state === 'RECOVERY_REQUIRED'
-      ? APP_PATHS.recovery
-      : campaign.state === 'CREATING_WORLD' || campaign.state === 'REVIEWING_WORLD'
-        ? APP_PATHS.world
-        : campaign.state === 'CREATING_CHARACTER'
-          ? APP_PATHS.characterCreation
-          : campaign.state === 'ADVENTURE' || campaign.state === 'SETTLEMENT'
-            ? APP_PATHS.adventure
-            : APP_PATHS.tavern;
-  return campaignRoute(path, campaign.id);
+export function destinationForCampaign(campaign: Pick<CampaignSummary, 'id' | 'state'>): string {
+  return campaignRoute(pathForCampaignState(campaign.state), campaign.id);
+}
+
+export function pathForCampaignState(state: string): string {
+  switch (state) {
+    case 'GENERATION_FAILED':
+    case 'WAITING_FOR_MODEL':
+    case 'RECOVERY_REQUIRED':
+      return APP_PATHS.recovery;
+    case 'CREATING_WORLD':
+    case 'REVIEWING_WORLD':
+      return APP_PATHS.world;
+    case 'CREATING_CHARACTER':
+      return APP_PATHS.characterCreation;
+    case 'ADVENTURE':
+    case 'SETTLEMENT':
+      return APP_PATHS.adventure;
+    default:
+      return APP_PATHS.tavern;
+  }
 }
 
 function validateRouteId(key: RouteContextKey, value: string): void {

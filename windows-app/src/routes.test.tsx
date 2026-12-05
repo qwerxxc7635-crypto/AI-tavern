@@ -49,6 +49,28 @@ describe('Windows application shell', () => {
     }
   });
 
+  it('jumps between sections with Alt+number shortcuts', async () => {
+    render(
+      <MemoryRouter initialEntries={['/tavern?campaignId=campaign-keys']}>
+        <Routes>
+          <Route element={<AppShell />}>
+            {WINDOWS_NAVIGATION.map(({ path, label }) => (
+              <Route key={path} path={path.slice(1)} element={<h1>{label}</h1>} />
+            ))}
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('link', { name: '角色' }).getAttribute('aria-keyshortcuts')).toBe(
+      'Alt+4',
+    );
+    fireEvent.keyDown(window, { key: '5', altKey: true });
+    expect(await screen.findByRole('heading', { name: '档案' })).toBeTruthy();
+    fireEvent.keyDown(window, { key: '1', altKey: true, ctrlKey: true });
+    expect(screen.getByRole('heading', { name: '档案' })).toBeTruthy();
+  });
+
   it('keeps only campaign context when leaving an entity deep link', () => {
     render(
       <MemoryRouter initialEntries={['/npc?campaignId=campaign-deep-link&npcId=npc-one']}>

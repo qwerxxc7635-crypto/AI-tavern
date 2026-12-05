@@ -21,12 +21,7 @@ const RISK_LABELS: Readonly<Record<QuestView['risk'], string>> = {
   EXTREME: '极高',
 };
 
-const ATTRIBUTE_LABELS: Readonly<Record<QuestView['recommendedAttributes'][number], string>> = {
-  physique: '体魄',
-  agility: '敏捷',
-  knowledge: '知识',
-  charisma: '魅力',
-};
+const ATTRIBUTE_LABELS = playerText.attributes;
 
 export function QuestBoardPage({
   service = windowsQuestBoardService,

@@ -43,7 +43,7 @@ describe('character card responsive layout', () => {
     );
     expect(css).toMatch(/\.character-form\s*\{[^}]*minmax\(28rem,[^)]+\) minmax\(18rem,/su);
     expect(css).toMatch(
-      /@media \(max-width: 900px\)[\s\S]*?\.character-form,[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\);/u,
+      /@media \(max-width: 900px\)[\s\S]*?\.character-form[\s,{][\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\);/u,
     );
     expect(css).toMatch(
       /\.character-next\s*\{[^}]*position:\s*sticky;[^}]*bottom:\s*max\(0\.75rem, env\(safe-area-inset-bottom\)\);/su,

@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { ArchivesPage } from './archives-page.js';
 import type { AdventureArchive } from './settlement-service.js';
+
+afterEach(cleanup);
 
 describe('ArchivesPage', () => {
   it('renders committed rewards, world facts, choices and tavern changes', async () => {
@@ -19,6 +21,61 @@ describe('ArchivesPage', () => {
     expect(screen.getByText(/D20 14/)).toBeTruthy();
     expect(screen.getByText(/Ilyra/)).toBeTruthy();
     expect(screen.getByText(/SUMMARIZE_ADVENTURE/)).toBeTruthy();
+    expect(screen.getByText('成功', { selector: '.archive-card__outcome' })).toBeTruthy();
+  });
+
+  it('summarizes the ledger and filters by outcome and search text', async () => {
+    const failed: AdventureArchive = {
+      ...archive,
+      adventureId: 'adventure-2',
+      title: 'Fog Caravan',
+      outcome: 'FAILURE',
+      completedAt: '2026-08-02T00:00:00.000Z',
+    };
+    render(
+      <MemoryRouter initialEntries={['/archives?campaignId=campaign']}>
+        <ArchivesPage service={{ list: async () => [archive, failed] }} />
+      </MemoryRouter>,
+    );
+    await screen.findByRole('heading', { name: 'Beacon' });
+    expect(screen.getByText('50%')).toBeTruthy();
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Fog Caravan',
+      'Beacon',
+    ]);
+
+    fireEvent.click(screen.getByRole('button', { name: '失败' }));
+    expect(screen.queryByRole('heading', { name: 'Beacon' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Fog Caravan' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: '全部' }));
+    fireEvent.change(screen.getByRole('searchbox', { name: '搜索档案' }), {
+      target: { value: 'ilyra' },
+    });
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(2);
+    fireEvent.change(screen.getByRole('searchbox', { name: '搜索档案' }), {
+      target: { value: 'nothing-matches' },
+    });
+    expect(screen.getByText('没有符合条件的档案。')).toBeTruthy();
+  });
+
+  it('retries after a failed read', async () => {
+    let calls = 0;
+    render(
+      <MemoryRouter initialEntries={['/archives?campaignId=campaign']}>
+        <ArchivesPage
+          service={{
+            list: async () => {
+              calls += 1;
+              if (calls === 1) throw new Error('offline');
+              return [];
+            },
+          }}
+        />
+      </MemoryRouter>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: '重新读取' }));
+    expect(await screen.findByText('尚无已结算冒险')).toBeTruthy();
   });
 });
 const archive: AdventureArchive = {

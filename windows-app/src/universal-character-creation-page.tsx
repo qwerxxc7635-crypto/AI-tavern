@@ -35,6 +35,7 @@ import {
   CharacterAITextField,
 } from './universal-character-ai-field.js';
 import type { CharacterAISection } from './universal-character-ai.js';
+import { playerText } from './localization/index.js';
 import {
   universalCharacterCreationService,
   type UniversalCharacterCreationService,
@@ -107,12 +108,7 @@ const BACKGROUND_FIELDS = [
   ['importantPerson', '背景重要人物'],
   ['tavernArrivalReason', '来到酒馆的原因'],
 ] as const;
-const ATTRIBUTE_LABELS: Readonly<Record<CharacterAttributeName, string>> = {
-  physique: '体魄',
-  agility: '敏捷',
-  knowledge: '学识',
-  charisma: '魅力',
-};
+const ATTRIBUTE_LABELS = playerText.attributes;
 const BOUNDARY_FIELDS = [
   ['allowHorror', '允许恐怖'],
   ['allowPermanentDeath', '允许永久死亡'],

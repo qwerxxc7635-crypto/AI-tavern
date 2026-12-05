@@ -27,12 +27,7 @@ type AdventureActions = Pick<
   'load' | 'prepare' | 'start' | 'act' | 'rollCheck' | 'completeCheck'
 >;
 
-const ATTRIBUTE_LABELS = {
-  physique: '体魄',
-  agility: '敏捷',
-  knowledge: '知识',
-  charisma: '魅力',
-} as const;
+const ATTRIBUTE_LABELS = playerText.attributes;
 
 const ACTION_MODES: readonly {
   readonly mode: AdventureActionMode;
