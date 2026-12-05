@@ -10,6 +10,7 @@ import { AIErrorNotice } from './ai-error-notice.js';
 import { playerText } from './localization/index.js';
 import { APP_PATHS, campaignParentRoute, campaignRoute } from './navigation.js';
 import { ActionComposer, DialogueView } from './ui/game-components.js';
+import { useSessionDraft } from './ui/use-session-draft.js';
 import {
   dialogueSuggestionService,
   type DialogueSuggestionSet,
@@ -29,7 +30,9 @@ export function NpcDialoguePage({
   const campaignId = search.get('campaignId');
   const npcId = search.get('npcId');
   const [snapshot, setSnapshot] = useState<NpcDialogueSnapshot | null>(null);
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useSessionDraft(
+    campaignId === null || npcId === null ? null : `npc.${campaignId}.${npcId}`,
+  );
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [streaming, setStreaming] = useState(false);

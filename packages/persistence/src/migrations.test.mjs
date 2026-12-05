@@ -322,11 +322,12 @@ test('backfills rules state from schema 10 characters and keeps base attributes 
       )
       .get();
     assert.equal(universal.schema_version, 1);
-    assert.equal(universal.revision, 1);
+    // 0013 backfills revision 1; 0033 repairs its skills/statuses and advances it.
+    assert.equal(universal.revision, 2);
     assert.deepEqual(JSON.parse(universal.profile_json), {
       kind: 'UNIVERSAL_CHARACTER_PROFILE',
       schemaVersion: 1,
-      revision: 1,
+      revision: 2,
       id: 'character-rules-backfill',
       campaignId: 'campaign-rules-backfill',
       name: 'Hero',
@@ -523,7 +524,7 @@ test('backfills deterministic provenance from schema 6 without exposing excluded
     );
     assert.equal(
       database.prepare('SELECT MAX(version) AS version FROM schema_migrations').get().version,
-      32,
+      33,
     );
     const importedKnowledge = database
       .prepare(

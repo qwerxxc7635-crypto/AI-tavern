@@ -146,7 +146,9 @@ const LAZY_WORLD_GENERATION_MIGRATION: &str =
 const PREFETCH_MIGRATION: &str = include_str!("../../../database/migrations/0031_prefetch.sql");
 const SAVE_SCHEMA_MIGRATION: &str =
     include_str!("../../../database/migrations/0032_save_schema.sql");
-const LATEST_SCHEMA_VERSION: i64 = 32;
+const SCHEMA_HYGIENE_MIGRATION: &str =
+    include_str!("../../../database/migrations/0033_schema_hygiene.sql");
+const LATEST_SCHEMA_VERSION: i64 = 33;
 const FULL_BACKUP_RETENTION: usize = 3;
 const TIMESTAMP_FORMAT: &[FormatItem<'static>] =
     format_description!("[year]-[month]-[day]T[hour]:[minute]:[second].[subsecond digits:3]Z");
@@ -765,6 +767,7 @@ fn apply_migrations_through(
         ),
         (31_i64, "prefetch", PREFETCH_MIGRATION),
         (32_i64, "save_schema", SAVE_SCHEMA_MIGRATION),
+        (33_i64, "schema_hygiene", SCHEMA_HYGIENE_MIGRATION),
     ];
     let history = {
         let mut statement = connection.prepare(
@@ -1188,7 +1191,7 @@ mod tests {
 
         let store = CampaignStore::open(&database_path).expect("migrate database");
         let migrated = store.connect().expect("open migrated database");
-        assert_eq!(schema_version(&migrated).expect("schema version"), 32);
+        assert_eq!(schema_version(&migrated).expect("schema version"), 33);
         assert_eq!(
             migrated
                 .query_row(
@@ -1238,7 +1241,7 @@ mod tests {
 
         let store = CampaignStore::open(&database_path).expect("migrate schema zero");
         let migrated = store.connect().expect("open migrated database");
-        assert_eq!(schema_version(&migrated).expect("schema version"), 32);
+        assert_eq!(schema_version(&migrated).expect("schema version"), 33);
         assert_eq!(
             migrated
                 .query_row(

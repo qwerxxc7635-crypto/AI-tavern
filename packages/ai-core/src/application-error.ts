@@ -129,7 +129,11 @@ function actionsFor(
   if (fallbackEligible) actions.push('USE_FALLBACK');
   if (
     kind === 'PROVIDER' &&
-    (code === 'AUTHENTICATION_FAILED' || code === 'QUOTA_EXCEEDED' || isModelCode(code))
+    (code === 'AUTHENTICATION_FAILED' ||
+      code === 'QUOTA_EXCEEDED' ||
+      // Usually means no provider is configured yet: the fix lives in settings.
+      code === 'PROVIDER_UNAVAILABLE' ||
+      isModelCode(code))
   ) {
     actions.push('OPEN_SETTINGS');
   }

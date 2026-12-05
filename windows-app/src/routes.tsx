@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import {
   Link,
   Navigate,
@@ -11,8 +11,15 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 
+import { loadHeroName, type HeroNameLoader } from './campaign-describer.js';
 import { playerText } from './localization/index.js';
-import { APP_PATHS, campaignRoute, readRouteContext, type RouteContextKey } from './navigation.js';
+import {
+  APP_PATHS,
+  campaignRoute,
+  readRouteContext,
+  type RouteContextKey,
+  shortCampaignId,
+} from './navigation.js';
 import { NavIcon } from './ui/nav-icons.js';
 import { AppErrorBoundary } from './ui-states.js';
 
@@ -110,7 +117,9 @@ export function AppRoutes() {
   );
 }
 
-export function AppShell() {
+export function AppShell({
+  heroNameLoader = loadHeroName,
+}: { readonly heroNameLoader?: HeroNameLoader } = {}) {
   const location = useLocation();
   const routeContext = readRouteContext(new URLSearchParams(location.search), []);
   const current =
@@ -123,6 +132,7 @@ export function AppShell() {
   const campaignId = routeContext.ok ? (routeContext.context.campaignId ?? null) : null;
   const breadcrumbs = breadcrumbsFor(location.pathname, campaignId);
   useNavigationShortcuts(campaignId);
+  const heroName = useHeroName(campaignId, heroNameLoader);
 
   return (
     <div className="app-frame">
@@ -186,11 +196,14 @@ export function AppShell() {
             </nav>
             <p className="titlebar__title">{current?.label ?? playerText.titlebar.unknownRoute}</p>
           </div>
-          <p className="titlebar__mode">
-            {campaignId === null
-              ? playerText.titlebar.localSession
-              : playerText.titlebar.campaign(campaignId.slice(0, 8))}
-          </p>
+          {campaignId === null ? (
+            <p className="titlebar__mode">{playerText.titlebar.localSession}</p>
+          ) : (
+            <Link className="titlebar__mode titlebar__switch" to={APP_PATHS.saves}>
+              <span>{heroName ?? playerText.titlebar.campaign(shortCampaignId(campaignId))}</span>
+              <small>切换存档</small>
+            </Link>
+          )}
         </header>
         <div id="app-main" className="workspace__main" tabIndex={-1}>
           <AppErrorBoundary key={location.pathname}>
@@ -308,4 +321,27 @@ function breadcrumbsFor(pathname: string, campaignId: string | null): readonly B
   }
   const current = WINDOWS_NAVIGATION.find(({ path }) => path === pathname);
   return [{ label: current?.label ?? playerText.titlebar.unknownRoute }];
+}
+
+/**
+ * The titlebar names the save by its hero once one exists. The lookup is
+ * read-only and best-effort: until it resolves (or if it fails) the short id shows.
+ */
+function useHeroName(campaignId: string | null, load: HeroNameLoader): string | null {
+  const [hero, setHero] = useState<{ readonly id: string; readonly name: string | null } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (campaignId === null) return undefined;
+    let active = true;
+    load(campaignId)
+      .then((name) => {
+        if (active) setHero({ id: campaignId, name });
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [campaignId, load]);
+  return hero !== null && hero.id === campaignId ? hero.name : null;
 }

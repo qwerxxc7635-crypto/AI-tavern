@@ -20,6 +20,7 @@ import { D20Animation } from './d20-animation.js';
 import { playerText } from './localization/index.js';
 import { APP_PATHS, campaignParentRoute, campaignRoute } from './navigation.js';
 import { ActionComposer } from './ui/game-components.js';
+import { useSessionDraft } from './ui/use-session-draft.js';
 import { useStickToBottom } from './ui/use-stick-to-bottom.js';
 import type { AdventureActionMode } from '@ember-tavern/contracts';
 
@@ -52,7 +53,9 @@ export function AdventurePage({
   const campaignId = search.get('campaignId');
   const questId = search.get('questId') ?? undefined;
   const [snapshot, setSnapshot] = useState<AdventureSnapshot | null>(null);
-  const [action, setAction] = useState('');
+  const [action, setAction] = useSessionDraft(
+    campaignId === null ? null : `adventure.${campaignId}`,
+  );
   const [selectedActionId, setSelectedActionId] = useState<string | null>(null);
   const [actionMode, setActionMode] = useState<AdventureActionMode>('ACTION');
   const [busy, setBusy] = useState(false);

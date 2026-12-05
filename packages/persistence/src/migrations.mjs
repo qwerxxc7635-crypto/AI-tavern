@@ -177,6 +177,11 @@ const migrations = [
     name: 'save_schema',
     source: new URL('../../../database/migrations/0032_save_schema.sql', import.meta.url),
   },
+  {
+    version: 33,
+    name: 'schema_hygiene',
+    source: new URL('../../../database/migrations/0033_schema_hygiene.sql', import.meta.url),
+  },
 ];
 
 export const migrationManifest = Object.freeze(

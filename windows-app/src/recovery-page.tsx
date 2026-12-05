@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { playerText } from './localization/index.js';
-import { APP_PATHS, campaignRoute, destinationForCampaign } from './navigation.js';
+import { APP_PATHS, campaignRoute, destinationForCampaign, shortCampaignId } from './navigation.js';
 import {
   tauriRecoveryGateway,
   type CampaignRecoverySnapshot,
@@ -71,7 +71,7 @@ export function RecoveryPage({
       ) : null}
       {snapshot === null ? null : (
         <section className="recovery-page__panel">
-          <h2>存档 {snapshot.campaign.id.slice(0, 8)}</h2>
+          <h2>存档 {shortCampaignId(snapshot.campaign.id)}</h2>
           <p>可恢复到：{snapshot.resumeState}</p>
           <p>待取消的未完成请求：{snapshot.unfinishedRequestCount}</p>
           <p>应用会取消未完成请求，并原子恢复到上一次已提交阶段。</p>

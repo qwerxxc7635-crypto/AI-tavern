@@ -606,15 +606,7 @@ function readOnly(): never {
 export function demoInvoke(command: string, args: Record<string, unknown> = {}): unknown {
   switch (command) {
     case 'campaign_list':
-      return [
-        {
-          id: DEMO_CAMPAIGN_ID,
-          state: 'TAVERN',
-          createdAt: AT,
-          updatedAt: '2026-11-25T21:40:00.000Z',
-        },
-        { id: 'campaign-demo-forest', state: 'CREATING_CHARACTER', createdAt: AT, updatedAt: AT },
-      ];
+      return demoCampaigns();
     case 'tavern_get':
       return tavernSnapshot();
     case 'tavern_population_get':
@@ -627,7 +619,21 @@ export function demoInvoke(command: string, args: Record<string, unknown> = {}):
       return adventureSnapshot();
     case 'npc_dialogue_get':
       return npcDialogueSnapshot(String(args['npcId'] ?? ''));
+    case 'campaign_continue':
+      return demoCampaigns().find(({ id }) => id === args['id']) ?? failDemo('演示存档不存在。');
     case 'universal_character_creation_get':
+      if (args['id'] === DEMO_FOREST_CAMPAIGN_ID) {
+        // The second demo save is still at character creation and has no session yet.
+        return {
+          campaignId: DEMO_FOREST_CAMPAIGN_ID,
+          campaignState: 'CREATING_CHARACTER',
+          constitution: {},
+          constitutionRevision: 1,
+          extensionDefinitions: [],
+          careerPool: null,
+          session: null,
+        };
+      }
       return {
         campaignId: DEMO_CAMPAIGN_ID,
         campaignState: 'TAVERN',
@@ -704,6 +710,8 @@ export function demoInvoke(command: string, args: Record<string, unknown> = {}):
       return { schemaVersion: 1, revision: 0, activePresetId: null, presets: [] };
     case 'dialogue_suggestions_prepare':
       return dialogueSuggestions(args['command']);
+    case 'plugin:app|version':
+      return '0.3.0';
     case 'npc_timeline_get':
       return null;
     case 'plugin:event|listen':
@@ -784,4 +792,22 @@ function dialogueSuggestions(command: unknown) {
       createdAt: AT,
     },
   };
+}
+
+const DEMO_FOREST_CAMPAIGN_ID = 'campaign-demo-forest';
+
+function demoCampaigns() {
+  return [
+    {
+      id: DEMO_CAMPAIGN_ID,
+      state: 'TAVERN',
+      createdAt: AT,
+      updatedAt: '2026-11-25T21:40:00.000Z',
+    },
+    { id: DEMO_FOREST_CAMPAIGN_ID, state: 'CREATING_CHARACTER', createdAt: AT, updatedAt: AT },
+  ];
+}
+
+function failDemo(message: string): never {
+  throw JSON.stringify({ code: 'NOT_FOUND', message });
 }

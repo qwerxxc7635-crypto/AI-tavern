@@ -27,12 +27,7 @@ const STATES_WITH_CHARACTER = new Set([
  */
 export const describeCampaign: CampaignDescriber = async (campaign) => {
   const [hero, place] = await Promise.all([
-    STATES_WITH_CHARACTER.has(campaign.state)
-      ? universalCharacterCreationService
-          .load(campaign.id)
-          .then((snapshot) => nonEmpty(snapshot.session?.draft.name))
-          .catch(() => null)
-      : Promise.resolve(null),
+    STATES_WITH_CHARACTER.has(campaign.state) ? loadHeroName(campaign.id) : Promise.resolve(null),
     STATES_WITH_TAVERN.has(campaign.state)
       ? windowsTavernService
           .load(campaign.id)
@@ -46,6 +41,15 @@ export const describeCampaign: CampaignDescriber = async (campaign) => {
   ]);
   return hero === null && place === null ? NO_DESCRIPTION : { hero, place };
 };
+
+export type HeroNameLoader = (campaignId: string) => Promise<string | null>;
+
+/** The save's character name, or null when there is none yet or it cannot be read. */
+export const loadHeroName: HeroNameLoader = (campaignId) =>
+  universalCharacterCreationService
+    .load(campaignId)
+    .then((snapshot) => nonEmpty(snapshot.session?.draft.name))
+    .catch(() => null);
 
 function nonEmpty(value: string | undefined): string | null {
   return value === undefined || value.trim() === '' ? null : value;

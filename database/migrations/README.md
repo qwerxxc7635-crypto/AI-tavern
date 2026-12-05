@@ -13,3 +13,4 @@ Versioned SQLite migrations live in this directory and are applied in numeric or
 - `0029_world_info_retrieval.sql`: explainable World Lore trigger, priority, budget, revision, and cache-invalidation configuration.
 - `0030_lazy_world_generation.sql`: durable core-world materialization plans, idempotent execution state, artifact verification, and append-only transition audit.
 - `0031_prefetch.sql`: admitted Director predictions, provisional prefetch lifecycle, invalidation, and hit/miss metrics without cached-content persistence.
+- `0033_schema_hygiene.sql`: repairs v0.2-backfilled character profiles whose skills/statuses were stored as JSON strings, and indexes every foreign key so save deletion and per-campaign lookups avoid full-table scans.

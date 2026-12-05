@@ -44,6 +44,24 @@ describe('AppShell titlebar', () => {
     expect(within(breadcrumbs).getByText('NPC 对话').getAttribute('aria-current')).toBe('page');
     fireEvent.click(within(breadcrumbs).getByRole('link', { name: '酒馆' }));
     expect(screen.getByText('酒馆内容')).toBeTruthy();
-    expect(screen.getByText('存档 campaign')).toBeTruthy();
+    expect(screen.getByText('存档 titlebar')).toBeTruthy();
+  });
+
+  it('names the save by its hero and links back to the save list', async () => {
+    render(
+      <MemoryRouter initialEntries={['/tavern?campaignId=campaign-titlebar']}>
+        <Routes>
+          <Route element={<AppShell heroNameLoader={async () => '沈烬'} />}>
+            <Route path="tavern" element={<main>酒馆内容</main>} />
+          </Route>
+          <Route path="saves" element={<main>存档列表</main>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const switcher = await screen.findByRole('link', { name: /沈烬/ });
+    expect(switcher.textContent).toContain('切换存档');
+    fireEvent.click(switcher);
+    expect(screen.getByText('存档列表')).toBeTruthy();
   });
 });

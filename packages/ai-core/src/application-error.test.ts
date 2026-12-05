@@ -23,7 +23,14 @@ describe('application error architecture', () => {
   it.each([
     ['AUTHENTICATION_FAILED', 'PROVIDER', false, false, ['OPEN_SETTINGS'], 'ERROR_STATE'],
     ['RATE_LIMITED', 'PROVIDER', true, true, ['RETRY', 'CANCEL', 'USE_FALLBACK'], 'TOAST'],
-    ['PROVIDER_UNAVAILABLE', 'PROVIDER', true, true, ['RETRY', 'CANCEL', 'USE_FALLBACK'], 'TOAST'],
+    [
+      'PROVIDER_UNAVAILABLE',
+      'PROVIDER',
+      true,
+      true,
+      ['RETRY', 'CANCEL', 'USE_FALLBACK', 'OPEN_SETTINGS'],
+      'TOAST',
+    ],
     ['TIMEOUT', 'NETWORK', true, true, ['RETRY', 'CANCEL', 'USE_FALLBACK'], 'TOAST'],
     ['NETWORK_FAILED', 'NETWORK', true, true, ['RETRY', 'CANCEL', 'USE_FALLBACK'], 'TOAST'],
     ['INVALID_OUTPUT', 'VALIDATION', true, false, ['RETRY', 'CANCEL'], 'ERROR_STATE'],

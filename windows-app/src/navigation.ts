@@ -137,3 +137,8 @@ function validateRouteId(key: RouteContextKey, value: string): void {
   else if (key === 'npcId') npcId(value);
   else questId(value);
 }
+
+/** Short, human-scannable save label: the first 8 characters of the id, ignoring a `campaign-` prefix. */
+export function shortCampaignId(id: string): string {
+  return id.replace(/^campaign-/u, '').slice(0, 8);
+}

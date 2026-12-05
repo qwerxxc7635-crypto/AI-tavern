@@ -37,7 +37,7 @@ describe('save home page', () => {
     const gateway = new FakeCampaignGateway([EXISTING_CAMPAIGN]);
     renderSaveHome(gateway);
 
-    expect(await screen.findByRole('heading', { name: '存档 campaign' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: '存档 existing' })).toBeTruthy();
     const timestamp = screen.getByText((_content, element) => element?.tagName === 'TIME');
     expect(timestamp.getAttribute('datetime')).toBe(EXISTING_CAMPAIGN.updatedAt);
     expect(gateway.listCalls).toBe(1);
@@ -153,11 +153,11 @@ describe('save home page', () => {
   it('reloads campaigns from the persistence gateway after a simulated application restart', async () => {
     const gateway = new FakeCampaignGateway([EXISTING_CAMPAIGN]);
     const firstRun = renderSaveHome(gateway);
-    expect(await screen.findByRole('heading', { name: '存档 campaign' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: '存档 existing' })).toBeTruthy();
     firstRun.unmount();
 
     renderSaveHome(gateway);
-    expect(await screen.findByRole('heading', { name: '存档 campaign' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: '存档 existing' })).toBeTruthy();
     await waitFor(() => expect(gateway.listCalls).toBe(2));
   });
 

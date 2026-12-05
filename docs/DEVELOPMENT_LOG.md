@@ -5068,3 +5068,13 @@
 - 新增演示模式：`pnpm --filter @ember-tavern/windows-app demo` 打开 `demo.html`，用 `src/demo/demo-backend.ts` 模拟 Tauri 命令（示例存档、酒馆、任务、冒险、对话、角色、档案与对话建议），所有数据都通过真实服务的解析校验；写入类命令返回“演示模式不会调用模型或写入存档”。仅供浏览器预览界面，不进入桌面构建入口。
 - 门禁：format、lint、typecheck、zh-CN、release 检查通过；Vitest 189 files / 1103 tests 通过（2 files 按合同 skip）。Node 测试仍只有既有的 `migrations.test.mjs` “backfills rules state from schema 10” 失败（与 `main` 相同）。Rust 门禁本环境无法执行，本次未改动 Rust 代码。
 - 新增 `pnpm --filter @ember-tavern/windows-app demo:build`：把演示版打包成单个自包含 HTML（`windows-app/dist-demo/ember-tavern-demo.html`，已加入 `.gitignore`），以经典脚本（IIFE）内联全部 JS 与 CSS，可直接双击用浏览器打开（`file://`），无需 Node 或开发服务器。为此演示入口不再使用顶层 await。
+
+## 2026-12-05 — 调试、交互逻辑与数据库结构
+
+- 修复既有失败测试“backfills rules state from schema 10”：`0013_universal_character.sql` 的回填用标量子查询生成 `skills`/`statuses`，子查询丢失 JSON 子类型，结果被存为 JSON 字符串 `"[]"`。已发布迁移保持不变，新增 `0033_schema_hygiene.sql` 重新解析这些字符串（修订号按触发器要求 +1），对已经是数组的档案不做任何改动。
+- `0033` 同时为 53 个外键补建索引（外键列须为某个索引的前导列）。启用外键约束时，删除父行会对每个未建索引的子表逐行全表扫描；删除存档会经由 110 条 `ON DELETE CASCADE` 级联到大部分表。新增 `packages/persistence/src/foreign-key-indexes.test.mjs` 断言不存在未建索引的外键，并验证级联删除。
+- 本地数据库版本 32 → 33：Node 迁移清单、`crates/native-bridge/src/lib.rs`（迁移常量、迁移表、`LATEST_SCHEMA_VERSION` 与两处测试断言）、`save_archive.rs` 的 `LOCAL_DATABASE_SCHEMA_VERSION` 同步更新；存档归档格式版本（3）不变。**本环境无 Rust 工具链，Rust 改动未编译，需在 Windows 上运行 `cargo test` 确认。**
+- 交互：顶栏存档标签改为角色名 + “切换存档”链接（`loadHeroName` 只读查询）；角色创建页及其提示页增加返回存档首页；`PROVIDER_UNAVAILABLE` 增加 `OPEN_SETTINGS` 动作；新增 `useSessionDraft`，冒险与 NPC 对话输入按存档/NPC 保存在 sessionStorage，提交成功后清除。
+- 重构：8 处 `id.slice(0, 8)` 统一为 `shortCampaignId`。演示模式补齐 `campaign_continue`（此前单文件演示页点“继续”会报错）、第二个演示存档的角色创建快照与应用版本号。
+- 门禁：format、lint、typecheck、zh-CN、release 检查全部通过；Vitest 190 files / 1107 tests 通过（2 files 按合同 skip）；Node 测试 35/35 通过——此前唯一的既有失败已修复。
+

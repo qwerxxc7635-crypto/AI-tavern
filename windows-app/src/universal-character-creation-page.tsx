@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import {
   CHARACTER_TRAIT_TYPES,
@@ -1562,6 +1562,7 @@ function isLocked(field: string, locks: readonly string[]) {
 function Header({ step }: { step: string }) {
   return (
     <header className="character-studio__topline">
+      <Link to={APP_PATHS.saves}>← 存档首页</Link>
       <p>Ember Tavern · {step}</p>
       <strong>通用角色档案</strong>
     </header>
@@ -1571,6 +1572,11 @@ function Message({ title, busy = false }: { title: string; busy?: boolean }) {
   return (
     <main className="character-studio character-studio--message" aria-busy={busy}>
       <h1>{title}</h1>
+      {busy ? null : (
+        <Link className="text-link" to={APP_PATHS.saves}>
+          返回存档首页
+        </Link>
+      )}
     </main>
   );
 }

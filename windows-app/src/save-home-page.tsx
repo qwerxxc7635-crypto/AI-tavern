@@ -14,7 +14,7 @@ import {
 import { confirmPlayerAction } from './confirmation-service.js';
 import { tauriSaveTransferGateway, type SaveTransferGateway } from './save-transfer-gateway.js';
 import { playerText } from './localization/index.js';
-import { APP_PATHS, destinationForCampaign } from './navigation.js';
+import { APP_PATHS, destinationForCampaign, shortCampaignId } from './navigation.js';
 
 const STATE_LABELS: Readonly<Record<CampaignSummary['state'], string>> = {
   CREATING_WORLD: '构筑世界',
@@ -154,7 +154,7 @@ export function SaveHomePage({
       await gateway.deleteCampaign(campaign.id);
       await reload();
       setDeleteConfirmationId(null);
-      setTransferNotice(`本地存档 ${campaign.id.slice(0, 8)} 已永久删除。`);
+      setTransferNotice(`本地存档 ${shortCampaignId(campaign.id)} 已永久删除。`);
     } catch {
       setError('存档没有删除成功，本地数据保持原状。');
     } finally {
@@ -198,7 +198,7 @@ export function SaveHomePage({
       }
       if (inspection.campaignExists) {
         const accepted = await confirmPlayerAction(
-          `本地已存在存档 ${inspection.campaignId.slice(0, 8)}。覆盖前会创建完整数据库备份，确定继续吗？`,
+          `本地已存在存档 ${shortCampaignId(inspection.campaignId)}。覆盖前会创建完整数据库备份，确定继续吗？`,
         );
         if (!accepted) return;
         mode = 'OVERWRITE';
@@ -207,10 +207,10 @@ export function SaveHomePage({
       await reload();
       setTransferNotice(
         inspection.migrationRequired
-          ? `旧版存档 ${imported.id.slice(0, 8)} 已在隔离导入事务中升级；原文件保持不变。`
+          ? `旧版存档 ${shortCampaignId(imported.id)} 已在隔离导入事务中升级；原文件保持不变。`
           : imported.state === 'ARCHIVED'
-            ? `已导入归档存档 ${imported.id.slice(0, 8)}；它仍保留归档状态。`
-            : `已导入存档 ${imported.id.slice(0, 8)}，现在可以继续游玩。`,
+            ? `已导入归档存档 ${shortCampaignId(imported.id)}；它仍保留归档状态。`
+            : `已导入存档 ${shortCampaignId(imported.id)}，现在可以继续游玩。`,
       );
     } catch (importError) {
       setError(importArchiveErrorMessage(importError));
@@ -228,7 +228,7 @@ export function SaveHomePage({
       const path = await transferGateway.chooseExportPath(`${campaign.id}.emtavern`);
       if (path === null) return;
       await transferGateway.exportArchive(campaign.id, path);
-      setTransferNotice(`存档 ${campaign.id.slice(0, 8)} 已导出到所选位置。`);
+      setTransferNotice(`存档 ${shortCampaignId(campaign.id)} 已导出到所选位置。`);
     } catch {
       setError('导出失败：没有生成正式存档文件，本地游戏数据未被修改。');
     } finally {
@@ -318,7 +318,7 @@ export function SaveHomePage({
               </div>
               <div className="save-card__copy">
                 <p className="save-card__state">{STATE_LABELS[campaign.state]}</p>
-                <h2>{descriptions[campaign.id]?.hero ?? `存档 ${campaign.id.slice(0, 8)}`}</h2>
+                <h2>{descriptions[campaign.id]?.hero ?? `存档 ${shortCampaignId(campaign.id)}`}</h2>
                 {descriptions[campaign.id]?.place == null ? null : (
                   <p className="save-card__place">{descriptions[campaign.id]?.place}</p>
                 )}
