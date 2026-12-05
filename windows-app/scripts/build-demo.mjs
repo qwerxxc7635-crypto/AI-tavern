@@ -59,7 +59,9 @@ if (/(?:src|href)="\.?\/?assets\//.test(html)) {
 await mkdir(dirname(output), { recursive: true });
 await writeFile(output, html);
 await rm(workDir, { recursive: true, force: true });
-process.stdout.write(`Single-file demo written to ${output} (${Math.round(html.length / 1024)} KiB)\n`);
+process.stdout.write(
+  `Single-file demo written to ${output} (${Math.round(html.length / 1024)} KiB)\n`,
+);
 
 function escape(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
