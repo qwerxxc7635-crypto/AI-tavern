@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "demo": "vite --open /demo.html",
+    "demo:build": "node scripts/build-demo.mjs",
     "build": "tsc --project tsconfig.json --noEmit && vite build",
     "preview": "vite preview",
     "tauri": "tauri"

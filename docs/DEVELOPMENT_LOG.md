@@ -5067,3 +5067,4 @@
 - 新增 `campaign-describer.ts`：存档首页只读地拼出角色名与世界/酒馆名，任何读取失败都回退为存档编号。
 - 新增演示模式：`pnpm --filter @ember-tavern/windows-app demo` 打开 `demo.html`，用 `src/demo/demo-backend.ts` 模拟 Tauri 命令（示例存档、酒馆、任务、冒险、对话、角色、档案与对话建议），所有数据都通过真实服务的解析校验；写入类命令返回“演示模式不会调用模型或写入存档”。仅供浏览器预览界面，不进入桌面构建入口。
 - 门禁：format、lint、typecheck、zh-CN、release 检查通过；Vitest 189 files / 1103 tests 通过（2 files 按合同 skip）。Node 测试仍只有既有的 `migrations.test.mjs` “backfills rules state from schema 10” 失败（与 `main` 相同）。Rust 门禁本环境无法执行，本次未改动 Rust 代码。
+- 新增 `pnpm --filter @ember-tavern/windows-app demo:build`：把演示版打包成单个自包含 HTML（`windows-app/dist-demo/ember-tavern-demo.html`，已加入 `.gitignore`），以经典脚本（IIFE）内联全部 JS 与 CSS，可直接双击用浏览器打开（`file://`），无需 Node 或开发服务器。为此演示入口不再使用顶层 await。
