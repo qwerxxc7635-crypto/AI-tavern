@@ -16,7 +16,7 @@ describe('core page compact layout', () => {
       '@media (max-width: 1050px) { .adventure-columns { grid-template-columns: 1fr; }',
     );
     expect(css).toContain(
-      '@media (max-width: 1300px) { .adventure-columns { grid-template-columns: minmax(13rem, 0.7fr) minmax(24rem, 1.5fr); }',
+      '@media (max-width: 1300px) { .adventure-columns { grid-template-columns: minmax(0, 1fr) minmax(15rem, 18rem); }',
     );
   });
 });

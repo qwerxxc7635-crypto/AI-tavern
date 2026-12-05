@@ -31,6 +31,7 @@ describe('tavern page', () => {
     fireEvent.click(visitor);
     expect(visitor.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText('Waiting for the causeway.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: '与Sera Holt交谈' })).toBeTruthy();
     fireEvent.click(screen.getByRole('link', { name: '开始交谈' }));
     expect(await screen.findByText('NPC 对话 npc-visitor campaign-tavern')).toBeTruthy();
 
@@ -38,6 +39,11 @@ describe('tavern page', () => {
     await screen.findByRole('heading', { name: 'Ember Rest' });
     fireEvent.click(screen.getByRole('link', { name: '选择任务入口' }));
     expect(await screen.findByText('任务入口 campaign-tavern')).toBeTruthy();
+
+    renderTavern(service);
+    await screen.findByRole('heading', { name: 'Ember Rest' });
+    fireEvent.click(screen.getByRole('link', { name: '接取委托' }));
+    expect(await screen.findAllByText('任务入口 campaign-tavern')).toHaveLength(2);
   });
 
   it('loads grounded scene suggestions into free input without auto-sending', async () => {

@@ -205,6 +205,33 @@ export function TavernPage({
           <h1>{tavern.name}</h1>
           <p className="tavern-header__position">{tavern.position}</p>
         </div>
+        <nav className="tavern-quick-actions" aria-label="今晚做什么">
+          <Link
+            className="tavern-quick-action tavern-quick-action--primary"
+            to={campaignRoute(APP_PATHS.quests, campaignId)}
+          >
+            接取委托
+          </Link>
+          {selectedNpc === null ? null : (
+            <Link
+              className="tavern-quick-action"
+              to={buildRoute(APP_PATHS.npc, { campaignId, npcId: selectedNpc.id })}
+            >
+              与{selectedNpc.name}交谈
+            </Link>
+          )}
+          <button
+            type="button"
+            className="tavern-quick-action"
+            onClick={() =>
+              document
+                .getElementById('tavern-scene')
+                ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+            }
+          >
+            加入炉边群像
+          </button>
+        </nav>
         <div className="tavern-header__clock" aria-label="当前世界时钟数量">
           <strong>{snapshot.clocks.length.toString().padStart(2, '0')}</strong>
           <span>活动时钟</span>
@@ -230,7 +257,7 @@ export function TavernPage({
           <ul>
             {tavern.changes.map((change) => (
               <li key={change.id}>
-                <strong>{change.kind}</strong>
+                <strong>{TAVERN_CHANGE_LABELS[change.kind] ?? '变化'}</strong>
                 <span>{change.description}</span>
               </li>
             ))}
@@ -238,7 +265,7 @@ export function TavernPage({
         </section>
       )}
 
-      <section className="tavern-scene" aria-label="多人酒馆场景">
+      <section id="tavern-scene" className="tavern-scene" aria-label="多人酒馆场景">
         <div className="section-heading">
           <div>
             <p className="eyebrow">炉边群像</p>
@@ -519,3 +546,12 @@ function sceneActionLabel(
     INTERVENE: '介入了谈话。',
   }[action];
 }
+
+const TAVERN_CHANGE_LABELS: Readonly<Record<string, string>> = {
+  TROPHY: '战利品',
+  MENU: '菜单',
+  DAMAGE: '损坏',
+  DECORATION: '陈设',
+  LAYOUT: '格局',
+  OTHER: '变化',
+};

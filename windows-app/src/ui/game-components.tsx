@@ -1,6 +1,7 @@
 import { useId, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 
 import type { FieldAssistOperation } from '../ai-field-assist-state.js';
+import { useStickToBottom } from './use-stick-to-bottom.js';
 import { Button, EmptyState, ErrorState, Progress, Skeleton, Textarea } from './primitives.js';
 
 interface SelectableCardProps {
@@ -223,8 +224,17 @@ export function DialogueView({
   readonly emptyText: string;
   readonly className?: string;
 }) {
+  // Keep the newest line in view, like any chat log.
+  const containerRef = useStickToBottom<HTMLDivElement>(
+    `${messages.length}:${messages.at(-1)?.content.length ?? 0}`,
+  );
   return (
-    <div className={classes('game-dialogue', className)} aria-label={label} aria-live="polite">
+    <div
+      ref={containerRef}
+      className={classes('game-dialogue', className)}
+      aria-label={label}
+      aria-live="polite"
+    >
       {loading ? (
         <Skeleton label="正在整理对话" lines={3} />
       ) : error !== undefined ? (

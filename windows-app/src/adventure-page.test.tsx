@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { AdventurePage } from './adventure-page.js';
+import { AdventurePage, baseSuccessChance } from './adventure-page.js';
 import type { AdventureSnapshot, AdventureTurnObserver } from './adventure-service.js';
 import type { AdventureActionMode } from '@ember-tavern/contracts';
 
@@ -34,6 +34,7 @@ describe('adventure page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Study the lock.' }));
     fireEvent.click(screen.getByRole('button', { name: '提交对话' }));
     expect(await screen.findByRole('button', { name: '投掷 D20' })).toBeTruthy();
+    expect(screen.getByText(/基础成功率约 \d+%/)).toBeTruthy();
 
     const rollButton = screen.getByRole('button', { name: '投掷 D20' });
     fireEvent.click(rollButton);
@@ -45,6 +46,40 @@ describe('adventure page', () => {
     expect(screen.getByRole('status').textContent).toContain('最新剧情已呈现');
     expect(service.actions).toEqual([{ mode: 'DIALOGUE', text: 'Study the lock.' }]);
     expect(service.rolls).toBe(1);
+  });
+
+  it('lets the reader resize story text and remembers the choice', async () => {
+    window.localStorage.removeItem('ember-tavern.reading-size');
+    render(
+      <MemoryRouter initialEntries={['/adventure?campaignId=campaign-adventure']}>
+        <AdventurePage service={new FakeAdventureService()} />
+      </MemoryRouter>,
+    );
+
+    const region = await screen.findByRole('region', { name: '剧情与行动' });
+    const story = region.querySelector('.story-scroll');
+    expect(story?.getAttribute('data-reading-size')).toBe('md');
+    expect((screen.getByRole('button', { name: '缩小正文' }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+    fireEvent.click(screen.getByRole('button', { name: '放大正文' }));
+    expect(story?.getAttribute('data-reading-size')).toBe('lg');
+    expect(window.localStorage.getItem('ember-tavern.reading-size')).toBe('lg');
+  });
+
+  it('toggles the journey ledger drawer and closes it with Escape', async () => {
+    render(
+      <MemoryRouter initialEntries={['/adventure?campaignId=campaign-adventure']}>
+        <AdventurePage service={new FakeAdventureService()} />
+      </MemoryRouter>,
+    );
+
+    const toggle = await screen.findByRole('button', { name: '旅途账本' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.keyDown(screen.getByRole('button', { name: '收起账本' }), { key: 'Escape' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('keeps editable free input available alongside suggestions', async () => {
@@ -273,6 +308,16 @@ class RecoveringLoadService extends FakeAdventureService {
     return super.load();
   }
 }
+
+describe('baseSuccessChance', () => {
+  it('matches the closed D20 rule: raw + attribute must reach the difficulty', () => {
+    expect(baseSuccessChance(3, 11)).toBe(65);
+    expect(baseSuccessChance(1, 17)).toBe(25);
+    expect(baseSuccessChance(5, 8)).toBe(90);
+    expect(baseSuccessChance(5, 4)).toBe(100);
+    expect(baseSuccessChance(0, 25)).toBe(0);
+  });
+});
 
 function sceneSnapshot(): AdventureSnapshot {
   return {

@@ -209,10 +209,10 @@ export function NpcDialoguePage({
           />
 
           <ActionComposer
-            className="dialogue-composer"
+            className="dialogue-composer composer-compact"
             fieldId="npc-dialogue-free-input"
             label="你想说什么？"
-            description="可以选择建议话题，也可以永久使用自由输入。按住控制键或命令键，再按回车发送。"
+            description="可以选择建议话题，也可以随时自由输入。按住控制键或命令键，再按回车发送。"
             value={draft}
             suggestions={(suggestions?.suggestions ?? []).map((suggestion) => ({
               id: suggestion.id,

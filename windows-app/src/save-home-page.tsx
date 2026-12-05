@@ -2,6 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 
 import {
+  describeCampaign,
+  type CampaignDescriber,
+  type CampaignDescription,
+} from './campaign-describer.js';
+import {
   tauriCampaignGateway,
   type CampaignGateway,
   type CampaignSummary,
@@ -27,11 +32,13 @@ const STATE_LABELS: Readonly<Record<CampaignSummary['state'], string>> = {
 interface SaveHomePageProps {
   readonly gateway?: CampaignGateway;
   readonly transferGateway?: SaveTransferGateway;
+  readonly describer?: CampaignDescriber;
 }
 
 export function SaveHomePage({
   gateway = tauriCampaignGateway,
   transferGateway = tauriSaveTransferGateway,
+  describer = describeCampaign,
 }: SaveHomePageProps) {
   const navigate = useNavigate();
   const [campaigns, setCampaigns] = useState<readonly CampaignSummary[] | null>(null);
@@ -40,6 +47,22 @@ export function SaveHomePage({
   const [deleteConfirmationId, setDeleteConfirmationId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [transferNotice, setTransferNotice] = useState<string | null>(null);
+  const [descriptions, setDescriptions] = useState<Readonly<Record<string, CampaignDescription>>>(
+    {},
+  );
+
+  useEffect(() => {
+    if (campaigns === null || campaigns.length === 0) return;
+    let active = true;
+    void Promise.all(
+      campaigns.map(async (campaign) => [campaign.id, await describer(campaign)] as const),
+    ).then((entries) => {
+      if (active) setDescriptions(Object.fromEntries(entries));
+    });
+    return () => {
+      active = false;
+    };
+  }, [campaigns, describer]);
 
   const reload = useCallback(async () => {
     setError(null);
@@ -295,7 +318,10 @@ export function SaveHomePage({
               </div>
               <div className="save-card__copy">
                 <p className="save-card__state">{STATE_LABELS[campaign.state]}</p>
-                <h2>存档 {campaign.id.slice(0, 8)}</h2>
+                <h2>{descriptions[campaign.id]?.hero ?? `存档 ${campaign.id.slice(0, 8)}`}</h2>
+                {descriptions[campaign.id]?.place == null ? null : (
+                  <p className="save-card__place">{descriptions[campaign.id]?.place}</p>
+                )}
                 <p>
                   最后游玩：
                   <time dateTime={campaign.updatedAt}>{formatLastPlayed(campaign.updatedAt)}</time>

@@ -6,27 +6,30 @@ const tokens = readFileSync(new URL('./design-tokens.css', import.meta.url), 'ut
 
 describe('design-token theme contrast', () => {
   it.each([
-    ['dark primary text', '--et-color-slate-100', '--et-color-night-900', 7],
-    ['dark secondary text', '--et-color-slate-400', '--et-color-night-900', 4.5],
-    ['dark accent text', '--et-color-copper-500', '--et-color-night-900', 4.5],
-    ['dark focus ring', '--et-color-moss-400', '--et-color-night-900', 3],
-    ['paper primary text', '--et-color-ink-900', '--et-color-paper-100', 7],
-    ['paper secondary text', '--et-color-ink-500', '--et-color-paper-100', 4.5],
-    ['paper accent text', '--et-color-ember-600', '--et-color-paper-100', 4.5],
-    ['paper positive text', '--et-color-moss-700', '--et-color-paper-100', 4.5],
-    ['paper danger text', '--et-color-ember-700', '--et-color-paper-100', 4.5],
+    ['night primary text', '--et-color-mist-100', '--et-color-night-900', 7],
+    ['night secondary text', '--et-color-mist-400', '--et-color-night-900', 4.5],
+    ['night tertiary text', '--et-color-mist-500', '--et-color-night-900', 4.5],
+    ['night accent text', '--et-color-violet-400', '--et-color-night-900', 4.5],
+    ['night focus ring', '--et-color-teal-300', '--et-color-night-900', 3],
+    ['reading body text', '--et-color-parchment-100', '--et-color-indigo-850', 7],
+    ['panel positive text', '--et-color-teal-300', '--et-color-indigo-800', 4.5],
+    ['panel danger text', '--et-color-rose-400', '--et-color-indigo-800', 4.5],
+    ['panel gold text', '--et-color-gold-400', '--et-color-indigo-800', 4.5],
+    ['accent button label', '--et-color-night-950', '--et-color-violet-400', 4.5],
   ])('%s meets its WCAG contrast contract', (_label, foreground, background, minimum) => {
     expect(contrast(requireHex(foreground), requireHex(background))).toBeGreaterThanOrEqual(
       minimum,
     );
   });
 
-  it('overrides semantic colors only inside the three paper-theme pages', () => {
+  it('overrides semantic colors only inside the three reading-theme pages', () => {
     const paperTheme = tokens.match(
       /\.dialogue-room,\s*\.quest-board-page,\s*\.adventure-page\s*\{(?<body>[^}]+)\}/,
     );
-    expect(paperTheme?.groups?.['body']).toContain('--color-text-primary: var(--et-color-ink-900)');
-    expect(paperTheme?.groups?.['body']).toContain('--color-focus-ring: var(--et-color-ember-600)');
+    expect(paperTheme?.groups?.['body']).toContain(
+      '--color-text-primary: var(--et-color-parchment-100)',
+    );
+    expect(paperTheme?.groups?.['body']).toContain('--color-focus-ring: var(--et-color-teal-300)');
   });
 });
 

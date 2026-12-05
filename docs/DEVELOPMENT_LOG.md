@@ -5058,3 +5058,12 @@
 - 删除未被路由引用的旧 `character-creation-page`、`character-ai-state-machine`、`section-pages` 及其独占样式；属性标签统一进入 zh-CN 资源。
 - 门禁：format、lint、typecheck、zh-CN 检查通过；Vitest 188 files / 1095 tests 通过，另 2 files 按合同 skip（新增角色页、档案筛选、快捷键测试）。`packages/persistence/src/migrations.test.mjs` 中“backfills rules state from schema 10”在未改动的 `main` 上同样失败（`skills`/`statuses` 以字符串 `'[]'` 回填），属既有问题，未在本分支处理。本环境无 Rust 工具链，Rust 门禁未执行；本次未改动 Rust 代码。
 
+## 2026-12-05 — 可玩性优先的前端重做（星夜书卷主题）
+
+- 参考同类开源项目（SillyTavern、RisuAI、KoboldAI Lite 与 AI Dungeon 式交互）的共性：输入区常驻底部、剧情/聊天流独立滚动并自动跟随、玩家输入与叙述在视觉上分离、正文可调字号、侧栏信息按需收起。
+- 设计令牌整体换成深色“星夜书卷”调色板；`.dialogue-room / .quest-board-page / .adventure-page` 的纸张主题块改为深色阅读覆盖。对比度测试改为新色对。
+- 冒险页：头部 + 两栏（剧情区 | 账本侧栏），剧情区内 `story-scroll` 与 `adventure-dock` 分离；`baseSuccessChance(attr, dc)` 按 `clamp(21 − (dc − attr), 0, 20) × 5%` 计算，仅作提示，不参与规则结算。保留“角色与目标”“物品线索与骰子”两个 complementary 区域以保持可访问性与测试合同。
+- 新增 `ui/use-stick-to-bottom.ts`：新内容总是滚到底；布局变化（建议加载、输入框变高）仅在读者未向上翻阅时跟随。`DialogueView` 与冒险剧情流共用。
+- 新增 `campaign-describer.ts`：存档首页只读地拼出角色名与世界/酒馆名，任何读取失败都回退为存档编号。
+- 新增演示模式：`pnpm --filter @ember-tavern/windows-app demo` 打开 `demo.html`，用 `src/demo/demo-backend.ts` 模拟 Tauri 命令（示例存档、酒馆、任务、冒险、对话、角色、档案与对话建议），所有数据都通过真实服务的解析校验；写入类命令返回“演示模式不会调用模型或写入存档”。仅供浏览器预览界面，不进入桌面构建入口。
+- 门禁：format、lint、typecheck、zh-CN、release 检查通过；Vitest 189 files / 1103 tests 通过（2 files 按合同 skip）。Node 测试仍只有既有的 `migrations.test.mjs` “backfills rules state from schema 10” 失败（与 `main` 相同）。Rust 门禁本环境无法执行，本次未改动 Rust 代码。

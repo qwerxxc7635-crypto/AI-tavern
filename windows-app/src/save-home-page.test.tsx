@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { CampaignGateway, CampaignSummary } from './campaign-gateway.js';
+import type { CampaignDescriber } from './campaign-describer.js';
 import { SaveHomePage } from './save-home-page.js';
 import type {
   CampaignArchiveImportMode,
@@ -40,6 +41,14 @@ describe('save home page', () => {
     const timestamp = screen.getByText((_content, element) => element?.tagName === 'TIME');
     expect(timestamp.getAttribute('datetime')).toBe(EXISTING_CAMPAIGN.updatedAt);
     expect(gateway.listCalls).toBe(1);
+  });
+
+  it('names save cards after the hero and the tavern once they exist', async () => {
+    const gateway = new FakeCampaignGateway([EXISTING_CAMPAIGN]);
+    renderSaveHome(gateway, undefined, async () => ({ hero: '沈烬', place: '灰港 · 灯笼酒馆' }));
+
+    expect(await screen.findByRole('heading', { name: '沈烬' })).toBeTruthy();
+    expect(screen.getByText('灰港 · 灯笼酒馆')).toBeTruthy();
   });
 
   it('creates one campaign and immediately enters the authoritative world route', async () => {
@@ -241,13 +250,20 @@ describe('save home page', () => {
 function renderSaveHome(
   gateway: CampaignGateway,
   transferGateway: SaveTransferGateway = new FakeSaveTransferGateway(),
+  describer: CampaignDescriber = async () => ({ hero: null, place: null }),
 ) {
   return render(
     <MemoryRouter initialEntries={['/saves']}>
       <Routes>
         <Route
           path="/saves"
-          element={<SaveHomePage gateway={gateway} transferGateway={transferGateway} />}
+          element={
+            <SaveHomePage
+              gateway={gateway}
+              transferGateway={transferGateway}
+              describer={describer}
+            />
+          }
         />
         <Route path="/tavern" element={<CampaignRouteEcho />} />
         <Route path="/world" element={<WorldRouteEcho />} />
