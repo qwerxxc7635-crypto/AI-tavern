@@ -252,3 +252,9 @@ export type {
   ResolvedModelConfig,
   ResolveModelConfigInput,
 } from './resolved-model-config.js';
+export {
+  isLikelyReasoningModel,
+  MAX_REQUEST_OUTPUT_TOKENS,
+  REASONING_HEADROOM_TOKENS,
+  withReasoningHeadroom,
+} from './reasoning-budget.js';

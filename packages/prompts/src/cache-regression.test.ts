@@ -57,8 +57,8 @@ describe('DeepSeek cache regression', () => {
     const updated = createStablePromptProfile(
       {
         ...TASK_PROMPTS.NPC_REPLY,
-        version: promptVersion(6),
-        outputSchemaName: 'npc_reply_v6',
+        version: promptVersion(7),
+        outputSchemaName: 'npc_reply_v7',
       },
       schema,
       { world: '暮湾' },
@@ -67,8 +67,8 @@ describe('DeepSeek cache regression', () => {
     const currentHash = await promptCachePrefixHash(current, context);
     const updatedHash = await promptCachePrefixHash(updated, context);
 
-    expect(current.promptVersion).toBe(5);
-    expect(updated.promptVersion).toBe(6);
+    expect(current.promptVersion).toBe(6);
+    expect(updated.promptVersion).toBe(7);
     expect(updatedHash).not.toBe(currentHash);
   });
 

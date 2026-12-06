@@ -69,36 +69,39 @@ describe('central prompt catalog', () => {
         task,
         version:
           task === 'GENERATE_ADVENTURE_TURN'
-            ? 4
+            ? 5
             : task === 'RESOLVE_DICE_RESULT'
               ? 3
               : task === 'GENERATE_QUEST'
-                ? 3
+                ? 4
                 : task === 'GENERATE_NPCS'
                   ? 4
                   : task === 'NPC_REPLY'
-                    ? 5
+                    ? 6
                     : expectedVersion,
       });
       expect(TASK_PROMPTS[task].instruction.length).toBeGreaterThan(20);
     }
     expect(PROMPT_HISTORY).toContainEqual(
-      expect.objectContaining({ task: 'GENERATE_ADVENTURE_TURN', version: 4 }),
+      expect.objectContaining({ task: 'GENERATE_ADVENTURE_TURN', version: 5 }),
     );
     expect(PROMPT_HISTORY).toContainEqual(
       expect.objectContaining({ task: 'GENERATE_NPCS', version: 4 }),
     );
     expect(PROMPT_HISTORY).toContainEqual(
-      expect.objectContaining({ task: 'GENERATE_QUEST', version: 3 }),
+      expect.objectContaining({ task: 'GENERATE_QUEST', version: 4 }),
     );
     expect(PROMPT_HISTORY).toContainEqual(
-      expect.objectContaining({ task: 'NPC_REPLY', version: 5 }),
+      expect.objectContaining({ task: 'NPC_REPLY', version: 6 }),
     );
     expect(TASK_PROMPTS.GENERATE_ADVENTURE_TURN.instruction).toMatch(/3-5 distinct suggestions/);
     expect(TASK_PROMPTS.GENERATE_ADVENTURE_TURN.instruction).toContain('knownFacts');
     expect(TASK_PROMPTS.GENERATE_ADVENTURE_TURN.instruction).toContain('npcKnowledge');
     expect(TASK_PROMPTS.NPC_REPLY.instruction).toMatch(/3-5 distinct suggested topics/);
     expect(TASK_PROMPTS.NPC_REPLY.instruction).toContain('relevantLore');
+    expect(TASK_PROMPTS.NPC_REPLY.instruction).toContain('relationshipProposal');
+    expect(TASK_PROMPTS.GENERATE_QUEST.instruction).toContain('world.coreConflict');
+    expect(TASK_PROMPTS.GENERATE_ADVENTURE_TURN.instruction).toContain('recentTurns');
     expect(TASK_PROMPTS.RESOLVE_DICE_RESULT.instruction).toMatch(
       /raw, modifier, total, DC, and result/,
     );

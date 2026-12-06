@@ -119,4 +119,19 @@ export const PROMPT_HISTORY: readonly PromptHistoryEntry[] = Object.freeze([
     change:
       'Ground dynamic sources in locked Constitution, visible facts, local provenance and adapter budget.',
   }),
+  Object.freeze({
+    task: 'GENERATE_QUEST',
+    version: promptVersion(4),
+    change: 'Tie every quest to the player-authored storyline through a concrete thread.',
+  }),
+  Object.freeze({
+    task: 'GENERATE_ADVENTURE_TURN',
+    version: promptVersion(5),
+    change: 'Forbid reusing NPC catchphrases or sentences from recent turns.',
+  }),
+  Object.freeze({
+    task: 'NPC_REPLY',
+    version: promptVersion(6),
+    change: 'Propose visible relationship feedback for concrete offers, threats and appeals.',
+  }),
 ]);

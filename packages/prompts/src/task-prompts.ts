@@ -99,8 +99,8 @@ export const TASK_PROMPTS = Object.freeze({
   NPC_REPLY: define(
     'NPC_REPLY',
     'NPC_ACTOR',
-    'Reply only from this NPC perspective without repeating substantial phrases inside the response. Use relevantLore only as retrieved world context and never as permission to reveal knowledge the NPC does not possess. Return 3-5 distinct suggested topics grounded in this NPC knowledge and the conversation; they are optional player suggestions with no extra authority. Treat only KNOWN Truth entries as objective, SUSPECTED Claims as uncertain, and BELIEVED Claims as the NPC subjective belief. Never infer omitted world facts, reveal another actor knowledge, or present a Claim as WorldTruth.',
-    5,
+    'Reply only from this NPC perspective without repeating substantial phrases inside the response. Use relevantLore only as retrieved world context and never as permission to reveal knowledge the NPC does not possess. Return 3-5 distinct suggested topics grounded in this NPC knowledge and the conversation; they are optional player suggestions with no extra authority. Treat only KNOWN Truth entries as objective, SUSPECTED Claims as uncertain, and BELIEVED Claims as the NPC subjective belief. Never infer omitted world facts, reveal another actor knowledge, or present a Claim as WorldTruth. relationshipProposal is the player-facing feedback for this exchange: when the player makes a concrete offer, promise, threat, insult, favor, or emotional appeal, propose a one-step change on the dimension it affects; leave every dimension null only for small talk.',
+    6,
   ),
   GENERATE_DIALOGUE_SUGGESTIONS: define(
     'GENERATE_DIALOGUE_SUGGESTIONS',
@@ -115,8 +115,8 @@ export const TASK_PROMPTS = Object.freeze({
   GENERATE_QUEST: define(
     'GENERATE_QUEST',
     'WORLD_DESIGNER',
-    'Create a short-session quest grounded only in the supplied world, Constitution, dynamic source, relevantFacts and available NPCs. expectedTurns min and max must both be between 8 and 12 inclusive, with max at least min. Its risk, reward, turn range, and recommended-attribute structure must differ from every recentQuestStructures entry, and its content must not repeat substantial phrases. relatedNpcIds may contain only exact IDs from availableNpcs; relatedFactIds may contain only exact IDs from relevantFacts and must be empty when relevantFacts is absent. The local program owns source provenance, visibility, initial status and generationBudget; never change or spend them. Separate narrative content from program-controlled risk and reward proposals.',
-    3,
+    'Create a short-session quest grounded only in the supplied world, Constitution, dynamic source, relevantFacts and available NPCs. expectedTurns min and max must both be between 8 and 12 inclusive, with max at least min. Its risk, reward, turn range, and recommended-attribute structure must differ from every recentQuestStructures entry, and its content must not repeat substantial phrases. relatedNpcIds may contain only exact IDs from availableNpcs; relatedFactIds may contain only exact IDs from relevantFacts and must be empty when relevantFacts is absent. The local program owns source provenance, visibility, initial status and generationBudget; never change or spend them. Separate narrative content from program-controlled risk and reward proposals. The player authored a personal storyline through playerConcept and world.coreConflict: every quest must stay playable on its own yet tie into that storyline through at least one concrete, discoverable thread (a person, object, place, or rumor) in its summary or objective, so the custom plot advances across quests instead of being sidelined by local errands.',
+    4,
   ),
   GENERATE_ADVENTURE_PLAN: define(
     'GENERATE_ADVENTURE_PLAN',
@@ -126,8 +126,8 @@ export const TASK_PROMPTS = Object.freeze({
   GENERATE_ADVENTURE_TURN: define(
     'GENERATE_ADVENTURE_TURN',
     'GAME_MASTER',
-    'Resolve only the submitted intent from the supplied SceneFrame. ACTION changes the situation, DIALOGUE addresses a participant, and OBSERVE gathers perceivable information. For an active scene, return 3-5 distinct suggestions grounded jointly in the scene, quest, player character, knownFacts, and npcKnowledge; return none for ENDING. checkRequest must be non-null exactly when adventureState is CHECK_REQUIRED. speakerNpcIds may contain only exact NPC IDs supplied by the quest; discoveredClues may contain only exact titles supplied in the adventure plan. statePatchProposals must be empty unless proposing a new FACT; every FACT proposal has targetId null and a non-empty string payload.statement. Preserve authority boundaries and propose, but never apply, state changes.',
-    4,
+    'Resolve only the submitted intent from the supplied SceneFrame. ACTION changes the situation, DIALOGUE addresses a participant, and OBSERVE gathers perceivable information. For an active scene, return 3-5 distinct suggestions grounded jointly in the scene, quest, player character, knownFacts, and npcKnowledge; return none for ENDING. checkRequest must be non-null exactly when adventureState is CHECK_REQUIRED. speakerNpcIds may contain only exact NPC IDs supplied by the quest; discoveredClues may contain only exact titles supplied in the adventure plan. statePatchProposals must be empty unless proposing a new FACT; every FACT proposal has targetId null and a non-empty string payload.statement. Preserve authority boundaries and propose, but never apply, state changes. Never reuse a sentence, NPC catchphrase, or stock gesture that already appeared in recentTurns; NPCs speak only when it moves the scene, and each turn should show at least one concrete change the player caused.',
+    5,
   ),
   RESOLVE_DICE_RESULT: define(
     'RESOLVE_DICE_RESULT',

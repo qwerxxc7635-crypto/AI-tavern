@@ -7,7 +7,9 @@ import {
   NOOP_GENERATOR_TRANSACTION,
   buildUnifiedTaskContext,
   classifyApplicationError,
+  isLikelyReasoningModel,
   validateAIOutput,
+  withReasoningHeadroom,
   type AIProvider,
   type AIRequestOptions,
   type AIStreamChunk,
@@ -307,8 +309,19 @@ class DesktopStructuredGenerator implements Generator<
       messages: prompt.messages,
       responseFormat: prompt.responseFormat,
       temperature: context.options.temperature,
-      maxOutputTokens: context.options.maxOutputTokens,
-      timeoutMs: effectiveTimeoutMs(context.selection.profile, context.options.timeoutMs),
+      maxOutputTokens: withReasoningHeadroom(
+        context.options.maxOutputTokens,
+        context.selection.model.name,
+        context.selection.model.capabilities.reasoning,
+      ),
+      timeoutMs: effectiveTimeoutMs(
+        context.selection.profile,
+        context.options.timeoutMs,
+        isLikelyReasoningModel(
+          context.selection.model.name,
+          context.selection.model.capabilities.reasoning,
+        ),
+      ),
     };
     this.lastRequest = request;
     return Object.freeze({
@@ -862,8 +875,9 @@ async function sha256(value: string): Promise<string> {
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-function effectiveTimeoutMs(profile: ModelProfile, requested: number): number {
-  const minimum = profile.presetKey === 'ollama' ? 30_000 : 60_000;
+function effectiveTimeoutMs(profile: ModelProfile, requested: number, reasoning: boolean): number {
+  // Reasoning models think before answering; real DeepSeek-V4.1-Flash turns took up to ~50s.
+  const minimum = reasoning ? 120_000 : profile.presetKey === 'ollama' ? 30_000 : 60_000;
   return Math.max(requested, minimum);
 }
 

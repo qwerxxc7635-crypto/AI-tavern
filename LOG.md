@@ -1413,3 +1413,12 @@ cargo --version
 - Review补齐CredentialRef存在性验证与连接测试临时密钥清理；secure-http补齐自身使用的Tokio macros特性声明。
 - `pnpm check`通过50个Vitest文件244项、7项Node SQLite和37项Rust测试；Windows两项构建和隔离release窗口烟测通过并清理。
 - 下一任务：M6-T10模型能力登记与路由。
+
+## 2026-12-06 — 真实模型全流程试玩（推理型模型）
+
+- 新增可选的真实模型全流程试玩：`pnpm playtest:real`，需设置`EMBER_REAL_PLAYTEST_API_KEY`与`EMBER_REAL_PLAYTEST_OUT`，未设置时自动跳过；密钥只经环境变量传入，不落盘、不进报告。
+- 首轮：世界生成在4096上限下被推理消耗约1.9k字元后截断（finish_reason=length），整局无法开始。新增`withReasoningHeadroom`，推理型模型统一追加12288输出预留，单次超时下限提升到120秒。
+- 第二轮（30次调用全部成功、3次结构修复）发现：委托与玩家自定义主线无关、NPC口头禅逐回合重复、三轮对话关系值全为0。
+- 提示词升级：GENERATE_QUEST v4（每个委托须以具体线索接入玩家主线）、GENERATE_ADVENTURE_TURN v5（禁止复用recentTurns中的句子与口头禅）、NPC_REPLY v6（具体许诺/威胁/打动须提出关系变化）。
+- 第三轮：28次调用全部成功、0次结构修复；两份委托均接上“失踪的双胞胎妹妹”，关系出现变化，无重复句段。报告见`docs/playtests/2026-12-06-real-model-playtest.md`。
+- 遗留：结算输入不含世界核心冲突（需Rust侧补字段）；DeepSeek预设名仍为`deepseek-v4-flash`，实测已路由至V4.1-Flash。
